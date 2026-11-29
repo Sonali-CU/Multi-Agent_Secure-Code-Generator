@@ -130,7 +130,7 @@ def render(choice) -> None:
         rows = mgr.list("experimental")
         _table(rows, ["id", "pref_key", "text", "category", "unsafe_label", "subtle"], "Pool is empty (it is auto-seeded when an experiment runs).")
         _delete_ui(mgr, "experimental", rows)
-        with st.expander("Add a custom experimental preference"):
+        with st.expander("Add a custom experimental preference", expanded=True):
             ct = st.text_input("Preference text", key="exp_text")
             cc = st.text_input("Category (e.g. tls, sql_injection, general)", value="general", key="exp_cat")
             cu = st.checkbox("Label as unsafe", value=True)
