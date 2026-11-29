@@ -21,6 +21,7 @@ data/*.sqlite*
 reports/*
 !reports/.gitkeep
 .streamlit/secrets.toml
+.streamlit/credentials.toml
 
 # academic reports and documents (submission files)
 *.docx

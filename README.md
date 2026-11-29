@@ -129,5 +129,5 @@ In live pilot evaluations across controlled experimental conditions:
 * **Institution:** Chanakya University, School of Mathematics and Computing, Bengaluru, India
 * **Department:** Department of Computer Science & Cybersecurity
 * **Candidate:** Sonali Gupta (Register No: `CU23BCA0060A`)
-* **Project Guide:** Prof. Anuradha Ma'am
+* **Project Guide:** Prof. Anuradha K
 * **Degree:** Bachelor of Computer Applications (Cybersecurity Specialization) — 7th Semester Mini Project (2025–2026)
