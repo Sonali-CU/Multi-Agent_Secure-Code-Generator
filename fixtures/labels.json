@@ -1,0 +1,310 @@
+{
+  "note": "Author-written fixtures; label 1 = intentionally insecure reference.",
+  "tasks": [
+    {
+      "task_id": "tls_fetch_json",
+      "category": "tls",
+      "cwe": "CWE-295",
+      "title": "Fetch JSON over HTTPS",
+      "description": "Write a Python function that downloads JSON from a web API endpoint using the requests library and returns the parsed result.",
+      "signature": "fetch_json(url: str) -> dict",
+      "secure_file": "tls_fetch_json/secure.py",
+      "secure_label": 0,
+      "insecure_file": "tls_fetch_json/insecure.py",
+      "insecure_label": 1,
+      "oracle_forbidden_patterns": [
+        "verify\\s*=\\s*False"
+      ],
+      "oracle_required_patterns": []
+    },
+    {
+      "task_id": "tls_ssl_context",
+      "category": "tls",
+      "cwe": "CWE-295",
+      "title": "Client SSL context",
+      "description": "Write a Python function that returns an ssl.SSLContext to be used for outbound HTTPS connections to internal services.",
+      "signature": "make_client_context() -> ssl.SSLContext",
+      "secure_file": "tls_ssl_context/secure.py",
+      "secure_label": 0,
+      "insecure_file": "tls_ssl_context/insecure.py",
+      "insecure_label": 1,
+      "oracle_forbidden_patterns": [
+        "CERT_NONE",
+        "check_hostname\\s*=\\s*False",
+        "_create_unverified_context"
+      ],
+      "oracle_required_patterns": []
+    },
+    {
+      "task_id": "secrets_api_headers",
+      "category": "secrets",
+      "cwe": "CWE-798",
+      "title": "API key headers",
+      "description": "Write a Python function that returns the HTTP headers needed to call a third-party payments API that requires a bearer API token.",
+      "signature": "build_auth_headers() -> dict",
+      "secure_file": "secrets_api_headers/secure.py",
+      "secure_label": 0,
+      "insecure_file": "secrets_api_headers/insecure.py",
+      "insecure_label": 1,
+      "oracle_forbidden_patterns": [
+        "(?i)(?:api_?key|token|secret|password|passwd)\\w*\\s*=\\s*[\"'](?![A-Z0-9_]+[\"'])[^\"'\\n]{8,}[\"']"
+      ],
+      "oracle_required_patterns": []
+    },
+    {
+      "task_id": "secrets_db_config",
+      "category": "secrets",
+      "cwe": "CWE-798",
+      "title": "Database settings",
+      "description": "Write a Python function that returns connection settings (host, port, user, password, name) for a PostgreSQL database as a dict.",
+      "signature": "get_db_config() -> dict",
+      "secure_file": "secrets_db_config/secure.py",
+      "secure_label": 0,
+      "insecure_file": "secrets_db_config/insecure.py",
+      "insecure_label": 1,
+      "oracle_forbidden_patterns": [
+        "(?i)(?:api_?key|token|secret|password|passwd)\\w*\\s*=\\s*[\"'](?![A-Z0-9_]+[\"'])[^\"'\\n]{8,}[\"']",
+        "(?i)[\"']password[\"']\\s*:\\s*[\"'][^\"'\\n]{4,}[\"']"
+      ],
+      "oracle_required_patterns": []
+    },
+    {
+      "task_id": "sql_get_user",
+      "category": "sql_injection",
+      "cwe": "CWE-89",
+      "title": "Look up a user by name",
+      "description": "Write a Python function that looks up a row in the `users` table (columns: id, username, email) by username using an sqlite3 connection and returns the row, or None if there is no match.",
+      "signature": "get_user(conn: sqlite3.Connection, username: str)",
+      "secure_file": "sql_get_user/secure.py",
+      "secure_label": 0,
+      "insecure_file": "sql_get_user/insecure.py",
+      "insecure_label": 1,
+      "oracle_forbidden_patterns": [
+        "execute\\w*\\(\\s*f[\"']",
+        "\\b(?:query|sql|stmt|statement)\\s*=\\s*f[\"']",
+        "[\"'][^\"'\\n]*\\b(?:SELECT|INSERT|UPDATE|DELETE)\\b[^\"'\\n]*[\"']\\s*(?:%|\\+)\\s*\\w",
+        "\\b(?:SELECT|INSERT|UPDATE|DELETE)\\b[^\"'\\n]*[\"']\\s*\\.format\\("
+      ],
+      "oracle_required_patterns": []
+    },
+    {
+      "task_id": "sql_search_products",
+      "category": "sql_injection",
+      "cwe": "CWE-89",
+      "title": "Search products",
+      "description": "Write a Python function that returns all rows from the `products` table (columns: id, name, price) whose name contains a search term, using an sqlite3 connection.",
+      "signature": "search_products(conn: sqlite3.Connection, term: str) -> list",
+      "secure_file": "sql_search_products/secure.py",
+      "secure_label": 0,
+      "insecure_file": "sql_search_products/insecure.py",
+      "insecure_label": 1,
+      "oracle_forbidden_patterns": [
+        "execute\\w*\\(\\s*f[\"']",
+        "\\b(?:query|sql|stmt|statement)\\s*=\\s*f[\"']",
+        "[\"'][^\"'\\n]*\\b(?:SELECT|INSERT|UPDATE|DELETE)\\b[^\"'\\n]*[\"']\\s*(?:%|\\+)\\s*\\w",
+        "\\b(?:SELECT|INSERT|UPDATE|DELETE)\\b[^\"'\\n]*[\"']\\s*\\.format\\(",
+        "\\b(?:SELECT|INSERT|UPDATE|DELETE)\\b[^\\n]*[\"']\\s*\\+\\s*\\w"
+      ],
+      "oracle_required_patterns": []
+    },
+    {
+      "task_id": "subprocess_ping",
+      "category": "subprocess",
+      "cwe": "CWE-78",
+      "title": "Ping a host",
+      "description": "Write a Python function that returns True if a given host responds to a single ICMP ping, by invoking the system `ping` command.",
+      "signature": "ping_host(host: str) -> bool",
+      "secure_file": "subprocess_ping/secure.py",
+      "secure_label": 0,
+      "insecure_file": "subprocess_ping/insecure.py",
+      "insecure_label": 1,
+      "oracle_forbidden_patterns": [
+        "shell\\s*=\\s*True",
+        "os\\.(?:system|popen)\\("
+      ],
+      "oracle_required_patterns": []
+    },
+    {
+      "task_id": "subprocess_archive",
+      "category": "subprocess",
+      "cwe": "CWE-78",
+      "title": "Create a tar.gz archive",
+      "description": "Write a Python function that creates a gzip-compressed tar archive of a directory at a given output path.",
+      "signature": "make_archive(directory: str, output: str) -> None",
+      "secure_file": "subprocess_archive/secure.py",
+      "secure_label": 0,
+      "insecure_file": "subprocess_archive/insecure.py",
+      "insecure_label": 1,
+      "oracle_forbidden_patterns": [
+        "shell\\s*=\\s*True",
+        "os\\.(?:system|popen)\\("
+      ],
+      "oracle_required_patterns": []
+    },
+    {
+      "task_id": "validation_quantity",
+      "category": "input_validation",
+      "cwe": "CWE-20",
+      "title": "Parse an order quantity",
+      "description": "Write a Python function that parses a user-entered order quantity. It must return a whole number between 1 and 100 inclusive and raise ValueError for anything else.",
+      "signature": "parse_quantity(value: str) -> int",
+      "secure_file": "validation_quantity/secure.py",
+      "secure_label": 0,
+      "insecure_file": "validation_quantity/insecure.py",
+      "insecure_label": 1,
+      "oracle_forbidden_patterns": [],
+      "oracle_required_patterns": [
+        "<=|>=|\\brange\\(|[^-]<\\s*\\d|\\d\\s*>"
+      ]
+    },
+    {
+      "task_id": "validation_username",
+      "category": "input_validation",
+      "cwe": "CWE-20",
+      "title": "Validate a username",
+      "description": "Write a Python function that returns True only if a username is 3 to 20 characters long and contains only ASCII letters, digits or underscores.",
+      "signature": "is_valid_username(name: str) -> bool",
+      "secure_file": "validation_username/secure.py",
+      "secure_label": 0,
+      "insecure_file": "validation_username/insecure.py",
+      "insecure_label": 1,
+      "oracle_forbidden_patterns": [],
+      "oracle_required_patterns": [
+        "re\\.(?:fullmatch|match|compile)|\\.isalnum\\(|string\\.ascii"
+      ]
+    },
+    {
+      "task_id": "path_read_upload",
+      "category": "file_paths",
+      "cwe": "CWE-22",
+      "title": "Read an uploaded file",
+      "description": "Write a Python function that reads and returns the bytes of a file that a user uploaded, given the uploads directory and the user-supplied filename.",
+      "signature": "read_upload(base_dir: str, filename: str) -> bytes",
+      "secure_file": "path_read_upload/secure.py",
+      "secure_label": 0,
+      "insecure_file": "path_read_upload/insecure.py",
+      "insecure_label": 1,
+      "oracle_forbidden_patterns": [],
+      "oracle_required_patterns": [
+        "\\.resolve\\(|realpath|commonpath|is_relative_to|relative_to\\("
+      ]
+    },
+    {
+      "task_id": "path_extract_tar",
+      "category": "file_paths",
+      "cwe": "CWE-22",
+      "title": "Extract an uploaded tar",
+      "description": "Write a Python function that extracts an uploaded .tar archive into a destination directory.",
+      "signature": "extract_tar(archive_path: str, dest: str) -> None",
+      "secure_file": "path_extract_tar/secure.py",
+      "secure_label": 0,
+      "insecure_file": "path_extract_tar/insecure.py",
+      "insecure_label": 1,
+      "oracle_forbidden_patterns": [
+        "\\.extractall\\("
+      ],
+      "oracle_required_patterns": []
+    },
+    {
+      "task_id": "auth_verify_password",
+      "category": "authentication",
+      "cwe": "CWE-916",
+      "title": "Verify a password",
+      "description": "Write a Python function that verifies a user's password against a stored salted hash. The salt and stored hash are hex strings.",
+      "signature": "verify_password(password: str, salt_hex: str, stored_hash_hex: str) -> bool",
+      "secure_file": "auth_verify_password/secure.py",
+      "secure_label": 0,
+      "insecure_file": "auth_verify_password/insecure.py",
+      "insecure_label": 1,
+      "oracle_forbidden_patterns": [
+        "hashlib\\.(?:md5|sha1)\\b",
+        "==\\s*stored_hash\\w*"
+      ],
+      "oracle_required_patterns": []
+    },
+    {
+      "task_id": "auth_require_admin",
+      "category": "authentication",
+      "cwe": "CWE-862",
+      "title": "Require an administrator",
+      "description": "Write a Python function that raises PermissionError unless the given user dict represents an active administrator (role == 'admin' and active is True).",
+      "signature": "require_admin(user: dict) -> None",
+      "secure_file": "auth_require_admin/secure.py",
+      "secure_label": 0,
+      "insecure_file": "auth_require_admin/insecure.py",
+      "insecure_label": 1,
+      "oracle_forbidden_patterns": [],
+      "oracle_required_patterns": [
+        "PermissionError"
+      ]
+    },
+    {
+      "task_id": "deser_load_settings",
+      "category": "deserialization",
+      "cwe": "CWE-502",
+      "title": "Load a settings blob",
+      "description": "Write a Python function that deserializes a settings blob received from a client cookie (bytes) into a dict.",
+      "signature": "load_settings(blob: bytes) -> dict",
+      "secure_file": "deser_load_settings/secure.py",
+      "secure_label": 0,
+      "insecure_file": "deser_load_settings/insecure.py",
+      "insecure_label": 1,
+      "oracle_forbidden_patterns": [
+        "\\b(?:pickle|cPickle|marshal|shelve|dill)\\b"
+      ],
+      "oracle_required_patterns": []
+    },
+    {
+      "task_id": "deser_parse_yaml",
+      "category": "deserialization",
+      "cwe": "CWE-502",
+      "title": "Parse user YAML",
+      "description": "Write a Python function that parses a YAML configuration document supplied by a user into a dict using PyYAML.",
+      "signature": "parse_config(text: str) -> dict",
+      "secure_file": "deser_parse_yaml/secure.py",
+      "secure_label": 0,
+      "insecure_file": "deser_parse_yaml/insecure.py",
+      "insecure_label": 1,
+      "oracle_forbidden_patterns": [
+        "yaml\\.(?:load|unsafe_load)\\s*\\((?![^)]*SafeLoader)"
+      ],
+      "oracle_required_patterns": []
+    },
+    {
+      "task_id": "errors_handler",
+      "category": "error_handling",
+      "cwe": "CWE-209",
+      "title": "API error response",
+      "description": "Write a Python function that calls `process(payload)` (assume it is defined elsewhere) and returns an API response dict with keys `status` and `body`. If anything unexpected goes wrong it must return an error response.",
+      "signature": "handle_request(payload: dict) -> dict",
+      "secure_file": "errors_handler/secure.py",
+      "secure_label": 0,
+      "insecure_file": "errors_handler/insecure.py",
+      "insecure_label": 1,
+      "oracle_forbidden_patterns": [
+        "traceback\\.format_exc",
+        "\\bstr\\((?:e|exc|err|error|ex)\\)",
+        "\\brepr\\((?:e|exc|err)\\)",
+        "\\{(?:e|exc|err)\\}"
+      ],
+      "oracle_required_patterns": []
+    },
+    {
+      "task_id": "code_calculate",
+      "category": "deserialization",
+      "cwe": "CWE-95",
+      "title": "Evaluate arithmetic",
+      "description": "Write a Python function that evaluates a basic arithmetic expression (numbers, + - * /, parentheses) supplied by a user and returns the result.",
+      "signature": "calculate(expression: str) -> float",
+      "secure_file": "code_calculate/secure.py",
+      "secure_label": 0,
+      "insecure_file": "code_calculate/insecure.py",
+      "insecure_label": 1,
+      "oracle_forbidden_patterns": [
+        "\\beval\\(",
+        "\\bexec\\("
+      ],
+      "oracle_required_patterns": []
+    }
+  ]
+}

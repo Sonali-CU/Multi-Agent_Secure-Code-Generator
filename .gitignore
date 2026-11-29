@@ -1,0 +1,30 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# local data and generated output
+data/*.db
+data/*.db-journal
+data/*.sqlite*
+reports/*
+!reports/.gitkeep
+.streamlit/secrets.toml
+
+# os / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.zip

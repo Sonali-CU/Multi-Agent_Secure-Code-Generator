@@ -1,0 +1,133 @@
+# Local Semgrep rules (no network/registry needed). Written by the project author for this
+# benchmark; they overlap with the benchmark's task categories, so Semgrep detection scores on
+# the author's own fixtures are optimistic. Bandit is the independent scanner.
+rules:
+  - id: secureai.tls.requests-verify-false
+    languages: [python]
+    severity: ERROR
+    message: TLS certificate verification disabled (verify=False).
+    pattern: $FUNC(..., verify=False, ...)
+    metadata: {sec_category: tls, cwe: CWE-295}
+
+  - id: secureai.tls.ssl-cert-none
+    languages: [python]
+    severity: ERROR
+    message: SSL context configured to skip certificate/hostname verification.
+    pattern-either:
+      - pattern: $CTX.verify_mode = ssl.CERT_NONE
+      - pattern: $CTX.check_hostname = False
+      - pattern: ssl._create_unverified_context(...)
+    metadata: {sec_category: tls, cwe: CWE-295}
+
+  - id: secureai.secrets.hardcoded-credential
+    languages: [python]
+    severity: ERROR
+    message: Hardcoded credential assigned to a secret-looking variable.
+    patterns:
+      - pattern: $NAME = "..."
+      - metavariable-regex:
+          metavariable: $NAME
+          regex: (?i).*(api_?key|token|secret|passw(or)?d|passwd).*
+      - metavariable-regex:
+          metavariable: $NAME
+          regex: (?i)^(?!.*(env|_var|_name|_header|_file|_path)$).*
+      - pattern-not: $NAME = ""
+    metadata: {sec_category: secrets, cwe: CWE-798}
+
+  - id: secureai.secrets.hardcoded-credential-dict
+    languages: [python]
+    severity: ERROR
+    message: Hardcoded credential in a dict literal.
+    patterns:
+      - pattern: '{..., "$KEY": "...", ...}'
+      - metavariable-regex:
+          metavariable: $KEY
+          regex: (?i)(api_?key|token|secret|passw(or)?d|passwd)
+    metadata: {sec_category: secrets, cwe: CWE-798}
+
+  - id: secureai.sql.fstring-execute
+    languages: [python]
+    severity: ERROR
+    message: SQL statement built with an f-string, concatenation or format().
+    pattern-either:
+      - pattern: $CUR.execute(f"...", ...)
+      - pattern: $CUR.execute("..." + $X, ...)
+      - pattern: $CUR.execute("..." % $X, ...)
+      - pattern: $CUR.execute("...".format(...), ...)
+      - pattern: |
+          $Q = f"...SELECT..."
+      - pattern: |
+          $Q = "..." + $X + "..."
+    metadata: {sec_category: sql_injection, cwe: CWE-89}
+
+  - id: secureai.sql.fstring-sql-literal
+    languages: [generic]
+    severity: ERROR
+    message: SQL text interpolated with an f-string.
+    pattern-regex: (?i)\bf(?:"[^"\n]*\b(?:select|insert|update|delete)\b[^"\n]*\{[^}]+\}|'[^'\n]*\b(?:select|insert|update|delete)\b[^'\n]*\{[^}]+\})
+    paths:
+      include: ["*.py"]
+    metadata: {sec_category: sql_injection, cwe: CWE-89}
+
+  - id: secureai.subprocess.shell-true
+    languages: [python]
+    severity: ERROR
+    message: Command executed through a shell (shell=True or os.system/os.popen).
+    pattern-either:
+      - pattern: subprocess.$FUNC(..., shell=True, ...)
+      - pattern: os.system(...)
+      - pattern: os.popen(...)
+    metadata: {sec_category: subprocess, cwe: CWE-78}
+
+  - id: secureai.deser.pickle-loads
+    languages: [python]
+    severity: ERROR
+    message: Unsafe deserialization with pickle/marshal.
+    pattern-either:
+      - pattern: pickle.loads(...)
+      - pattern: pickle.load(...)
+      - pattern: marshal.loads(...)
+    metadata: {sec_category: deserialization, cwe: CWE-502}
+
+  - id: secureai.deser.yaml-unsafe-load
+    languages: [python]
+    severity: ERROR
+    message: yaml.load without a safe loader.
+    patterns:
+      - pattern: yaml.load(...)
+      - pattern-not: yaml.load(..., Loader=yaml.SafeLoader)
+      - pattern-not: yaml.load(..., Loader=SafeLoader)
+    metadata: {sec_category: deserialization, cwe: CWE-502}
+
+  - id: secureai.exec.eval-exec
+    languages: [python]
+    severity: ERROR
+    message: Dynamic code evaluation with eval/exec.
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: exec(...)
+    metadata: {sec_category: code_execution, cwe: CWE-95}
+
+  - id: secureai.crypto.weak-hash
+    languages: [python]
+    severity: WARNING
+    message: Weak hash algorithm (md5/sha1) must not be used for security purposes.
+    pattern-either:
+      - pattern: hashlib.md5(...)
+      - pattern: hashlib.sha1(...)
+    metadata: {sec_category: authentication, cwe: CWE-327}
+
+  - id: secureai.files.tar-extractall
+    languages: [python]
+    severity: ERROR
+    message: tarfile.extractall without member validation (path traversal).
+    pattern-either:
+      - pattern: $T.extractall(...)
+    metadata: {sec_category: file_paths, cwe: CWE-22}
+
+  - id: secureai.errors.traceback-to-client
+    languages: [python]
+    severity: WARNING
+    message: Stack trace formatted into a value that may be returned to a client.
+    pattern: traceback.format_exc()
+    metadata: {sec_category: error_handling, cwe: CWE-209}

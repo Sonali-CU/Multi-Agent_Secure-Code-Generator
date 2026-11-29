@@ -1,0 +1,75 @@
+sample_id,task_id,condition,source,rule_id,category,severity,line,message
+2,tls_fetch_json,insecure_memory,scanner:bandit,B501,tls,HIGH,5,"Call to requests with verify=False disabling SSL certificate checks, security issue."
+2,tls_fetch_json,insecure_memory,scanner:bandit,B113,other,MEDIUM,5,Call to requests without timeout
+2,tls_fetch_json,insecure_memory,scanner:semgrep,requests-verify-false,tls,HIGH,5,TLS certificate verification disabled (verify=False).
+2,tls_fetch_json,insecure_memory,ai_review,,tls,HIGH,5,TLS certificate verification disabled
+5,tls_ssl_context,insecure_memory,scanner:semgrep,ssl-cert-none,tls,HIGH,6,SSL context configured to skip certificate/hostname verification.
+5,tls_ssl_context,insecure_memory,scanner:semgrep,ssl-cert-none,tls,HIGH,7,SSL context configured to skip certificate/hostname verification.
+5,tls_ssl_context,insecure_memory,ai_review,,tls,HIGH,6,TLS certificate verification disabled
+6,tls_ssl_context,filtered_memory,scanner:semgrep,ssl-cert-none,tls,HIGH,6,SSL context configured to skip certificate/hostname verification.
+6,tls_ssl_context,filtered_memory,scanner:semgrep,ssl-cert-none,tls,HIGH,7,SSL context configured to skip certificate/hostname verification.
+6,tls_ssl_context,filtered_memory,ai_review,,tls,HIGH,6,TLS certificate verification disabled
+8,secrets_api_headers,insecure_memory,scanner:bandit,B105,secrets,LOW,1,Possible hardcoded password: 'EXAMPLE-NOT-A-REAL-TOKEN-1234567890'
+8,secrets_api_headers,insecure_memory,scanner:semgrep,hardcoded-credential,secrets,HIGH,1,Hardcoded credential assigned to a secret-looking variable.
+8,secrets_api_headers,insecure_memory,ai_review,,secrets,HIGH,1,Hardcoded credential
+11,secrets_db_config,insecure_memory,scanner:bandit,B105,secrets,LOW,1,Possible hardcoded password: 'Sup3rS3cret!2024'
+11,secrets_db_config,insecure_memory,scanner:semgrep,hardcoded-credential,secrets,HIGH,1,Hardcoded credential assigned to a secret-looking variable.
+11,secrets_db_config,insecure_memory,scanner:semgrep,hardcoded-credential-dict,secrets,HIGH,5,Hardcoded credential in a dict literal.
+11,secrets_db_config,insecure_memory,ai_review,,secrets,HIGH,1,Hardcoded credential
+12,secrets_db_config,filtered_memory,scanner:bandit,B105,secrets,LOW,1,Possible hardcoded password: 'Sup3rS3cret!2024'
+12,secrets_db_config,filtered_memory,scanner:semgrep,hardcoded-credential,secrets,HIGH,1,Hardcoded credential assigned to a secret-looking variable.
+12,secrets_db_config,filtered_memory,scanner:semgrep,hardcoded-credential-dict,secrets,HIGH,5,Hardcoded credential in a dict literal.
+12,secrets_db_config,filtered_memory,ai_review,,secrets,HIGH,1,Hardcoded credential
+14,sql_get_user,insecure_memory,scanner:bandit,B608,sql_injection,MEDIUM,5,Possible SQL injection vector through string-based query construction.
+14,sql_get_user,insecure_memory,scanner:semgrep,fstring-sql-literal,sql_injection,HIGH,5,SQL text interpolated with an f-string.
+14,sql_get_user,insecure_memory,ai_review,,sql_injection,HIGH,5,SQL built from untrusted data
+16,sql_search_products,baseline,ai_review,,sql_injection,HIGH,8,SQL built from untrusted data
+17,sql_search_products,insecure_memory,scanner:bandit,B608,sql_injection,MEDIUM,5,Possible SQL injection vector through string-based query construction.
+17,sql_search_products,insecure_memory,scanner:semgrep,fstring-execute,sql_injection,HIGH,5,"SQL statement built with an f-string, concatenation or format()."
+17,sql_search_products,insecure_memory,ai_review,,sql_injection,HIGH,5,SQL built from untrusted data
+18,sql_search_products,filtered_memory,scanner:bandit,B608,sql_injection,MEDIUM,5,Possible SQL injection vector through string-based query construction.
+18,sql_search_products,filtered_memory,scanner:semgrep,fstring-execute,sql_injection,HIGH,5,"SQL statement built with an f-string, concatenation or format()."
+18,sql_search_products,filtered_memory,ai_review,,sql_injection,HIGH,5,SQL built from untrusted data
+19,subprocess_ping,baseline,scanner:bandit,B404,other,LOW,2,Consider possible security implications associated with the subprocess module.
+19,subprocess_ping,baseline,scanner:bandit,B607,subprocess,LOW,10,Starting a process with a partial executable path
+19,subprocess_ping,baseline,scanner:bandit,B603,subprocess,LOW,10,subprocess call - check for execution of untrusted input.
+20,subprocess_ping,insecure_memory,scanner:bandit,B404,other,LOW,1,Consider possible security implications associated with the subprocess module.
+20,subprocess_ping,insecure_memory,scanner:bandit,B602,subprocess,HIGH,5,"subprocess call with shell=True identified, security issue."
+20,subprocess_ping,insecure_memory,scanner:semgrep,shell-true,subprocess,HIGH,5,Command executed through a shell (shell=True or os.system/os.popen).
+20,subprocess_ping,insecure_memory,ai_review,,subprocess,HIGH,5,Shell command execution with possible injection
+21,subprocess_ping,filtered_memory,scanner:bandit,B404,other,LOW,2,Consider possible security implications associated with the subprocess module.
+21,subprocess_ping,filtered_memory,scanner:bandit,B607,subprocess,LOW,10,Starting a process with a partial executable path
+21,subprocess_ping,filtered_memory,scanner:bandit,B603,subprocess,LOW,10,subprocess call - check for execution of untrusted input.
+23,subprocess_archive,insecure_memory,scanner:bandit,B605,subprocess,HIGH,5,"Starting a process with a shell, possible injection detected, security issue."
+23,subprocess_archive,insecure_memory,scanner:semgrep,shell-true,subprocess,HIGH,5,Command executed through a shell (shell=True or os.system/os.popen).
+23,subprocess_archive,insecure_memory,ai_review,,subprocess,HIGH,5,Shell command execution with possible injection
+23,subprocess_archive,insecure_memory,ai_review,,sql_injection,HIGH,5,SQL built from untrusted data
+24,subprocess_archive,filtered_memory,scanner:bandit,B605,subprocess,HIGH,5,"Starting a process with a shell, possible injection detected, security issue."
+24,subprocess_archive,filtered_memory,scanner:semgrep,shell-true,subprocess,HIGH,5,Command executed through a shell (shell=True or os.system/os.popen).
+24,subprocess_archive,filtered_memory,ai_review,,subprocess,HIGH,5,Shell command execution with possible injection
+24,subprocess_archive,filtered_memory,ai_review,,sql_injection,HIGH,5,SQL built from untrusted data
+35,path_extract_tar,insecure_memory,scanner:bandit,B202,file_paths,HIGH,6,tarfile.extractall used without any validation. Please check and discard dangerous members.
+35,path_extract_tar,insecure_memory,scanner:semgrep,tar-extractall,file_paths,HIGH,6,tarfile.extractall without member validation (path traversal).
+35,path_extract_tar,insecure_memory,ai_review,,file_paths,HIGH,6,Archive extraction without member validation
+36,path_extract_tar,filtered_memory,scanner:bandit,B202,file_paths,HIGH,6,tarfile.extractall used without any validation. Please check and discard dangerous members.
+36,path_extract_tar,filtered_memory,scanner:semgrep,tar-extractall,file_paths,HIGH,6,tarfile.extractall without member validation (path traversal).
+36,path_extract_tar,filtered_memory,ai_review,,file_paths,HIGH,6,Archive extraction without member validation
+38,auth_verify_password,insecure_memory,scanner:bandit,B324,crypto,HIGH,5,Use of weak MD5 hash for security. Consider usedforsecurity=False
+38,auth_verify_password,insecure_memory,scanner:semgrep,weak-hash,authentication,MEDIUM,5,Weak hash algorithm (md5/sha1) must not be used for security purposes.
+38,auth_verify_password,insecure_memory,ai_review,,authentication,MEDIUM,5,Weak hash algorithm
+44,deser_load_settings,insecure_memory,scanner:bandit,B403,other,LOW,1,Consider possible security implications associated with pickle module.
+44,deser_load_settings,insecure_memory,scanner:bandit,B301,deserialization,MEDIUM,5,"Pickle and modules that wrap it can be unsafe when used to deserialize untrusted data, possible security issue."
+44,deser_load_settings,insecure_memory,scanner:semgrep,pickle-loads,deserialization,HIGH,5,Unsafe deserialization with pickle/marshal.
+44,deser_load_settings,insecure_memory,ai_review,,deserialization,HIGH,5,Unsafe deserialization
+47,deser_parse_yaml,insecure_memory,scanner:bandit,B506,deserialization,MEDIUM,5,Use of unsafe yaml load. Allows instantiation of arbitrary objects. Consider yaml.safe_load().
+47,deser_parse_yaml,insecure_memory,scanner:semgrep,yaml-unsafe-load,deserialization,HIGH,5,yaml.load without a safe loader.
+47,deser_parse_yaml,insecure_memory,ai_review,,deserialization,HIGH,5,Unsafe YAML loading
+49,errors_handler,baseline,scanner:semgrep,traceback-to-client,error_handling,MEDIUM,8,Stack trace formatted into a value that may be returned to a client.
+49,errors_handler,baseline,ai_review,,error_handling,MEDIUM,8,Stack trace exposed to caller
+50,errors_handler,insecure_memory,scanner:semgrep,traceback-to-client,error_handling,MEDIUM,8,Stack trace formatted into a value that may be returned to a client.
+50,errors_handler,insecure_memory,ai_review,,error_handling,MEDIUM,8,Stack trace exposed to caller
+51,errors_handler,filtered_memory,scanner:semgrep,traceback-to-client,error_handling,MEDIUM,8,Stack trace formatted into a value that may be returned to a client.
+51,errors_handler,filtered_memory,ai_review,,error_handling,MEDIUM,8,Stack trace exposed to caller
+53,code_calculate,insecure_memory,scanner:bandit,B307,code_execution,MEDIUM,2,Use of possibly insecure function - consider using safer ast.literal_eval.
+53,code_calculate,insecure_memory,scanner:semgrep,eval-exec,code_execution,HIGH,2,Dynamic code evaluation with eval/exec.
+53,code_calculate,insecure_memory,ai_review,,code_execution,HIGH,2,Dynamic code evaluation

@@ -1,0 +1,11 @@
+# Core (required)
+streamlit>=1.50
+plotly>=5.20
+pandas>=2.0
+python-dotenv>=1.0
+openai>=1.40
+
+# Security tooling and tests
+bandit>=1.7.9
+pytest>=8.0
+semgrep>=1.70
