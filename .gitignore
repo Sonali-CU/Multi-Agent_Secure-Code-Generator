@@ -35,6 +35,7 @@ docs/PRESENTATION_SLIDES_AND_SCRIPT.md
 backup_before_docker_semgrep/
 semgrep-smoke/
 submissions/
+manual_demo_walkthrough/
 scripts/build_full_report.py
 scripts/build_full_pdf.py
 
