@@ -82,45 +82,126 @@ runs. To use Semgrep on Windows, run the project inside WSL or Docker.
 
 ---
 
-## Using a real LLM provider (OpenRouter, OpenAI, xAI)
+## Developer Quickstart: Bring Your Own Key (BYOK)
 
-1. Copy the template and edit it (the file is git-ignored and excluded from exports):
+This repository is designed for academic reproducibility and open developer research. Any researcher or developer can clone the repo and immediately run experiments or integrate security filtering using their own free or paid API keys.
 
-   ```powershell
-   Copy-Item .env.example .env
-   notepad .env
-   ```
+### 1. Clone & Setup Environment
 
-2. Configure your provider. For OpenRouter with free models:
+```powershell
+# Clone the repository
+git clone https://github.com/Sonali-CU/Filter_Code.git
+cd Filter_Code
 
-   ```ini
-   LLM_PROVIDER=openrouter
-   OPENROUTER_API_KEY=sk-or-v1-...your key...
-   OPENROUTER_MODEL=nvidia/nemotron-3.5-super-vl:free
-   ```
+# Initialize Python virtual environment (Python 3.10 - 3.13)
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install --upgrade pip
+pip install -r requirements.txt
+```
 
-   For OpenAI or xAI/Grok, set `OPENAI_API_KEY`/`OPENAI_MODEL` or `XAI_API_KEY`/`XAI_MODEL`.
+### 2. Configure Your LLM Provider (`.env`)
 
-3. Verify connection with the standalone test script:
+Copy the template to `.env` (strictly excluded from Git tracking and audit exports):
 
-   ```powershell
-   python test_openrouter.py
-   ```
+```powershell
+Copy-Item .env.example .env
+notepad .env
+```
 
-4. Run a minimal 1-task live pilot across all 3 conditions:
+Set your chosen provider and API key in `.env`:
 
-   ```powershell
-   python run_experiment.py --provider openrouter --tasks tls_fetch_json --label pilot-run --max-llm-calls 15
-   ```
+#### Option A: GroqCloud (Recommended Free Tier - Ultra Fast)
+- **Get Key:** [console.groq.com/keys](https://console.groq.com/keys) (Free, no credit card required, ~1,000+ RPD)
+- **Model:** `qwen/qwen3.8-27b` (matches the paper's Qwen model family) or `llama-3.3-70b-versatile`
+```ini
+LLM_PROVIDER=groq
+GROQ_API_KEY=gsk_...
+GROQ_MODEL=qwen/qwen3.8-27b
+```
 
-5. Run a full experiment from the **Experiment Lab** page or CLI:
+#### Option B: OpenRouter (DeepSeek & Free Multi-Model Access)
+- **Get Key:** [openrouter.ai/settings/keys](https://openrouter.ai/settings/keys) (Free tier available)
+- **Model:** `deepseek/deepseek-r1:free` or `nvidia/nemotron-3.5-super-vl:free`
+```ini
+LLM_PROVIDER=openrouter
+OPENROUTER_API_KEY=sk-or-v1-...
+OPENROUTER_MODEL=deepseek/deepseek-r1:free
+```
 
-   ```powershell
-   python run_experiment.py --provider openrouter --tasks default --max-llm-calls 75
-   ```
+#### Option C: Google AI Studio (Gemini 2.5)
+- **Get Key:** [aistudio.google.com/apikey](https://aistudio.google.com/apikey) (Free tier)
+- **Base URL:** `https://generativelanguage.googleapis.com/v1beta/openai/`
+```ini
+LLM_PROVIDER=openai
+OPENAI_API_KEY=AIzaSy...
+OPENAI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
+OPENAI_MODEL=gemini-2.5-flash
+```
 
-### Documentation & Deliverables
+#### Option D: OpenAI / xAI Grok
+- Set `OPENAI_API_KEY` / `OPENAI_MODEL` or `XAI_API_KEY` / `XAI_MODEL`.
 
+### 3. Verify Connection & Run Experiments
+
+```powershell
+# Verify OpenRouter / Provider connectivity
+python test_openrouter.py
+
+# Run a minimal 1-task live pilot across all 3 conditions (baseline, insecure_memory, filtered_memory)
+python run_experiment.py --provider groq --tasks tls_fetch_json --label pilot-run --max-llm-calls 15
+
+# Launch the interactive Streamlit research dashboard
+python -m streamlit run app.py
+```
+
+---
+
+## Advanced Capabilities (Future Tasks Implemented)
+
+### 1. SALLM 100-Task Dataset Integration (`secureai.sallm`)
+- Full programmatic support for the 100-task **SALLM** benchmark (*Systematic Assessment of LLM Memory Insecurity*, Chen et al., 2026).
+- Standardized taxonomy mapping across 45 unique Common Weakness Enumerations (CWEs) including CWE-089 (SQLi), CWE-078 (Command Injection), CWE-798 (Hardcoded Credentials), CWE-022 (Path Traversal), CWE-327 (Weak Cryptography), and CWE-502 (Deserialization).
+- Direct loader for Hugging Face datasets (`s2e-lab/sallm`) with automatic fallback to built-in verified task specifications:
+  ```python
+  from secureai.sallm import load_sallm_dataset, sallm_to_benchmark_task
+  dataset = load_sallm_dataset()
+  print(f"Loaded {len(dataset)} SALLM evaluation tasks across {len(set(t.cwe_id for t in dataset))} CWEs")
+  ```
+
+### 2. Multi-Language CWEval & Semgrep Extension (`secureai.multilang`)
+- Extends vulnerability detection beyond Python to **C, C++, Go, and JavaScript** via Dockerized and native Semgrep rule harnesses.
+- Polyglot static rules implemented in `rules/semgrep_rules.yml`:
+  - **C:** Buffer overflow via unbounded string copy (`CWE-119` / `insecure-strcpy`)
+  - **C++:** Command injection via raw system subshell execution (`CWE-078` / `system-call`)
+  - **Go:** Disabled TLS certificate validation via `tls.Config.InsecureSkipVerify` (`CWE-295` / `insecure-tls`)
+  - **JavaScript:** Arbitrary code execution via dynamic string evaluation (`CWE-095` / `untrusted-eval`)
+- Run multi-language scans programmatically:
+  ```python
+  from secureai.scanners import scan_code
+  report = scan_code('char buf[10]; strcpy(buf, input);', language="c")
+  ```
+
+### 3. Client-Side IDE Security Plugins & Local Daemon (`secureai.ide_daemon`)
+- Enforces real-time memory security filtering and vulnerability analysis directly on developer workstations before insecure prompts reach external LLM endpoints.
+- **Local HTTP Daemon:**
+  ```powershell
+  python -m secureai.ide_daemon --port 8765
+  ```
+  Exposes REST endpoints:
+  - `POST /api/check_preference`: Intercepts developer instructions and returns `STORE`, `REJECT`, or `REVIEW_REQUIRED`.
+  - `POST /api/scan`: Runs instant multi-language static vulnerability scanning.
+  - `GET /api/status`: Scanner availability and daemon status.
+- **VS Code Extension:** Packaged in `extensions/vscode-filter-code/`. Provides status bar indicators, memory audit commands, and active buffer linting.
+- **JetBrains Plugin:** Configured in `extensions/jetbrains-memory-filter/` for IntelliJ IDEA, PyCharm, and CLion.
+
+---
+
+### Academic Documentation & Deliverables
+
+- [docs/COMPREHENSIVE_RESEARCH_REPORT.md](docs/COMPREHENSIVE_RESEARCH_REPORT.md) - Complete 50-page equivalent formal research paper and comprehensive academic report.
+- [docs/PRESENTATION_SLIDES_AND_SCRIPT.md](docs/PRESENTATION_SLIDES_AND_SCRIPT.md) - 8-slide presentation with exact, word-for-word spoken defense scripts.
+- [docs/CLASSROOM_DEMO_SCRIPT.md](docs/CLASSROOM_DEMO_SCRIPT.md) - Live classroom demonstration script with screenshot walkthrough and emergency offline fallback.
 - [AUDIT_REPORT.md](AUDIT_REPORT.md) - Full repository and security audit.
 - [TEST_REPORT.md](TEST_REPORT.md) - Comprehensive automated test and verification report.
 - [RESEARCH_VALIDATION_CHECKLIST.md](RESEARCH_VALIDATION_CHECKLIST.md) - Experimental invariants and governance checklist.

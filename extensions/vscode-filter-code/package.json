@@ -1,0 +1,54 @@
+{
+  "name": "filter-code-vscode",
+  "displayName": "SecureAI FilterCode (LLM Memory Security)",
+  "description": "Intercepts and filters insecure developer coding preferences before LLM persistent memory storage. Scans code with Bandit & Semgrep.",
+  "version": "1.0.0",
+  "publisher": "Sonali-CU",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Sonali-CU/Filter_Code.git"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Security",
+    "Linters",
+    "AI"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "filtercode.checkPreference",
+        "title": "FilterCode: Check Coding Preference / Rule Safety"
+      },
+      {
+        "command": "filtercode.scanCurrentFile",
+        "title": "FilterCode: Scan Current File with Bandit & Semgrep"
+      },
+      {
+        "command": "filtercode.checkDaemonStatus",
+        "title": "FilterCode: Check Local Security Daemon Status"
+      }
+    ],
+    "configuration": {
+      "title": "SecureAI FilterCode Configuration",
+      "properties": {
+        "filtercode.daemonUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:8765",
+          "description": "URL of the local SecureAI IDE Security Filtering Daemon."
+        },
+        "filtercode.autoScanOnSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically run Bandit/Semgrep static scan whenever a file is saved."
+        }
+      }
+    }
+  }
+}

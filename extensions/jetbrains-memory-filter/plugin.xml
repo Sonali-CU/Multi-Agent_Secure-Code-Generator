@@ -1,0 +1,24 @@
+<idea-plugin>
+    <id>com.sonali.filtercode.jetbrains</id>
+    <name>SecureAI FilterCode (LLM Memory & Code Security)</name>
+    <version>1.0.0</version>
+    <vendor email="sonali@example.com" url="https://github.com/Sonali-CU/Filter_Code">Sonali Gupta</vendor>
+
+    <description><![CDATA[
+      Client-side security filter for JetBrains IDEs (PyCharm, IntelliJ IDEA, CLion, GoLand, WebStorm).
+      Intercepts dangerous coding preferences before they enter LLM persistent memory or AI context,
+      and runs Bandit and Semgrep static analysis on developer code.
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+
+    <actions>
+        <group id="SecureAIFilterCodeGroup" text="SecureAI FilterCode" popup="true" icon="AllIcons.General.InspectionsEye">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+            <action id="CheckPreferenceAction" class="com.sonali.filtercode.actions.CheckPreferenceAction"
+                    text="Check Coding Preference Safety" description="Screen a candidate AI memory preference"/>
+            <action id="ScanActiveFileAction" class="com.sonali.filtercode.actions.ScanActiveFileAction"
+                    text="Scan File with Bandit &amp; Semgrep" description="Run static security scan on current file"/>
+        </group>
+    </actions>
+</idea-plugin>

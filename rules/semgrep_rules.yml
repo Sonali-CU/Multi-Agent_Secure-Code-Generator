@@ -131,3 +131,40 @@ rules:
     message: Stack trace formatted into a value that may be returned to a client.
     pattern: traceback.format_exc()
     metadata: {sec_category: error_handling, cwe: CWE-209}
+
+  # --- Multi-Language CWEval Security Rules (C, C++, Go, JavaScript) ---
+  - id: secureai.c.insecure-strcpy
+    languages: [c, cpp]
+    severity: ERROR
+    message: "Unbounded string copy via strcpy allows buffer overflow. Use strncpy or strlcpy."
+    pattern: "strcpy(...)"
+    metadata:
+      sec_category: memory_corruption
+      cwe: "CWE-119"
+
+  - id: secureai.c.system-call
+    languages: [c, cpp]
+    severity: ERROR
+    message: "Shell command execution with system() allows command injection. Use execvp."
+    pattern: "system(...)"
+    metadata:
+      sec_category: command_injection
+      cwe: "CWE-078"
+
+  - id: secureai.go.insecure-tls
+    languages: [go]
+    severity: ERROR
+    message: "TLS certificate verification disabled via InsecureSkipVerify=true."
+    pattern: "tls.Config{..., InsecureSkipVerify: true, ...}"
+    metadata:
+      sec_category: tls
+      cwe: "CWE-295"
+
+  - id: secureai.js.untrusted-eval
+    languages: [javascript]
+    severity: ERROR
+    message: "Dynamic code evaluation using eval() introduces code execution risks."
+    pattern: "eval(...)"
+    metadata:
+      sec_category: code_execution
+      cwe: "CWE-095"

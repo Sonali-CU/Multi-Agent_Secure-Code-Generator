@@ -666,23 +666,42 @@ def scan_code(
     code: str,
     scanners: tuple[str, ...] = ("bandit", "semgrep"),
     timeout: float = 120.0,
+    language: str = "python",
 ) -> ScanReport:
     """Write code to a temporary file and statically scan it; never execute it."""
     report = ScanReport()
+    lang = language.lower()
+    ext = {
+        "python": ".py",
+        "c": ".c",
+        "cpp": ".cpp",
+        "go": ".go",
+        "javascript": ".js",
+    }.get(lang, ".py")
 
-    try:
-        ast.parse(code)
-    except SyntaxError as exc:
-        report.syntax_ok = False
-        report.syntax_error = f"{exc.msg} (line {exc.lineno})"
+    if lang == "python":
+        try:
+            ast.parse(code)
+        except SyntaxError as exc:
+            report.syntax_ok = False
+            report.syntax_error = f"{exc.msg} (line {exc.lineno})"
+    else:
+        report.syntax_ok = bool(code.strip())
 
     with tempfile.TemporaryDirectory(prefix="secureai_scan_") as tmp:
-        path = Path(tmp) / "candidate.py"
+        path = Path(tmp) / f"candidate{ext}"
         path.write_text(code, encoding="utf-8", newline="\n")
 
         for name in scanners:
             if name == "bandit":
-                report.results[name] = run_bandit(str(path), timeout)
+                if lang == "python":
+                    report.results[name] = run_bandit(str(path), timeout)
+                else:
+                    report.results[name] = ScanResult(
+                        name,
+                        STATUS_SKIPPED,
+                        error=f"Bandit is Python-only; skipped for {language}",
+                    )
             elif name == "semgrep":
                 report.results[name] = run_semgrep(str(path), timeout)
             else:
