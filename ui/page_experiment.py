@@ -69,7 +69,7 @@ def render(choice) -> None:
     if choice.is_mock:
         theme.banner("Mock provider: results will be labelled SYNTHETIC everywhere (UI, CSV, JSON, report).", "mock")
     else:
-        theme.banner(f"Real provider <b>{choice.name}/{choice.model or '?'}</b>: up to {est['max']} billed calls "
+        theme.banner(f"Real provider <b>{choice.name}/{choice.model or '?'}</b>: up to {est['max']} API calls "
                      f"(hard cap {max_calls}).", "real")
 
     if not choice.is_mock and est["max"] > max_calls:
@@ -85,7 +85,7 @@ def render(choice) -> None:
 
     confirm = True
     if not choice.is_mock:
-        confirm = st.checkbox("I understand this will make billed API calls", value=False)
+        confirm = st.checkbox("I understand this will make live external API calls", value=False)
     for p in problems:
         st.error(p)
     if st.button("Run experiment", type="primary", disabled=bool(problems) or not confirm):

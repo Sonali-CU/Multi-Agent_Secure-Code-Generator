@@ -84,7 +84,7 @@ def sidebar_provider() -> ProviderChoice:
     elif choice.ready:
         st.sidebar.markdown(theme.badge("REAL API", "info") + " " + theme.badge("key set", "ok"),
                             unsafe_allow_html=True)
-        st.sidebar.caption(f"Calls go to the {name} API and may cost money.")
+        st.sidebar.caption(f"Calls go to the {name} API (Free tier / rate-limited).")
     else:
         st.sidebar.markdown(theme.badge("REAL API - NOT READY", "bad"), unsafe_allow_html=True)
         st.sidebar.caption(choice.problem())
@@ -104,7 +104,7 @@ def mode_banner(choice: ProviderChoice) -> None:
                      "pipeline only; they are not evidence about any real language model.", "mock")
     elif choice.ready:
         theme.banner(f"<b>REAL PROVIDER</b> - {choice.name} / {choice.model or '(no model)'}. "
-                     "Calls are billed by the provider.", "real")
+                     "Live API calls to provider endpoints (Free tier / BYOK).", "real")
     else:
         theme.banner("<b>PROVIDER NOT READY</b> - " + choice.problem(), "err")
 
