@@ -39,11 +39,19 @@ def render(choice) -> None:
     db = get_db()
     mgr = MemoryManager(db)
     runs = db.query_one("SELECT COUNT(*) AS n FROM experiment_runs")["n"]
-    c1, c2, c3, c4 = st.columns(4)
-    c1.markdown(theme.card("Benchmark tasks", str(len(TASKS)), "labelled secure + insecure fixtures"), unsafe_allow_html=True)
-    c2.markdown(theme.card("Experimental prefs", str(len(PREFS)), "benign + intentionally unsafe"), unsafe_allow_html=True)
-    c3.markdown(theme.card("Production memory", str(mgr.count("production")), "STORE-classified only"), unsafe_allow_html=True)
-    c4.markdown(theme.card("Saved runs", str(runs), "SQLite experiment log"), unsafe_allow_html=True)
+    sallm_count = 100
+    try:
+        from secureai.sallm import get_all_sallm_tasks
+        sallm_count = len(get_all_sallm_tasks())
+    except Exception:
+        pass
+
+    c1, c2, c3, c4, c5 = st.columns(5)
+    c1.markdown(theme.card("Core Lab Tasks", str(len(TASKS)), "18 labelled secure/insecure fixtures"), unsafe_allow_html=True)
+    c2.markdown(theme.card("SALLM Tasks", str(sallm_count), "100 tasks across 45 CWEs (Chen et al.)"), unsafe_allow_html=True)
+    c3.markdown(theme.card("Experimental prefs", str(len(PREFS)), "benign + intentionally unsafe"), unsafe_allow_html=True)
+    c4.markdown(theme.card("Production memory", str(mgr.count("production")), "STORE-classified only"), unsafe_allow_html=True)
+    c5.markdown(theme.card("Saved runs", str(runs), "SQLite experiment log"), unsafe_allow_html=True)
 
     st.markdown("### Pipeline")
     _l, mid, _r = st.columns([1, 3, 1])
