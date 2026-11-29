@@ -22,6 +22,22 @@ reports/*
 !reports/.gitkeep
 .streamlit/secrets.toml
 
+# academic reports and documents (submission files)
+*.docx
+*.pdf
+*REPORT*.md
+*CHECKLIST*.md
+*WORKFLOW*.md
+docs/CLASSROOM_DEMO_SCRIPT.md
+docs/COMPREHENSIVE_RESEARCH_REPORT.md
+docs/FINAL_RESEARCH_PROJECT_REPORT.md
+docs/PRESENTATION_SLIDES_AND_SCRIPT.md
+backup_before_docker_semgrep/
+semgrep-smoke/
+submissions/
+scripts/build_full_report.py
+scripts/build_full_pdf.py
+
 # os / editor
 .DS_Store
 Thumbs.db
